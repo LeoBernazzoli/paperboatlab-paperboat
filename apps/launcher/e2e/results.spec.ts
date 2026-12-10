@@ -5,10 +5,10 @@
 
 import {_electron as electron, expect, test, type ElectronApplication} from '@playwright/test';
 import {spawn, type ChildProcess} from 'node:child_process';
-import {chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:net';
 import {join} from 'node:path';
-import {closeLauncher, tempHome} from './home.ts';
+import {closeLauncher, tempHome, removeHome} from './home.ts';
 
 const here = new URL('.', import.meta.url).pathname;
 const fixtures = join(here, '../../../tests/pbr/read');
@@ -97,7 +97,7 @@ test.afterEach(async () => {
 
 test.afterAll(async () => {
   server?.kill();
-  rmSync(home, {recursive: true, force: true});
+  removeHome(home);
 });
 
 test('a .pbr opens in the app that wrote it, on its folder, the file opened there', async () => {
