@@ -57,7 +57,8 @@ test.beforeAll(async () => {
   copyFileSync(join(fixtures, 'container/unknown-kind/file.pbr'), join(lab, 'fit.pbr')); // origin.app = "script"
   writeFileSync(join(lab, 'broken.pbr'), 'not a zip');
   // app open answers with the stand-in page; every app open written down; what the Launcher's page reads, empty in
-  // the CLI's own shapes (an {} where it maps a list breaks the page, its toast with it); anything else an empty answer
+  // the CLI's own shapes (an {} where it maps a list breaks the page, its toast with it); the about the page reads
+  // too (#543); anything else an empty answer
   const empty: Record<string, string> = {
     'help --json': '[]',
     'session list': '[]',
@@ -70,7 +71,9 @@ test.beforeAll(async () => {
   const answers = Object.entries(empty).map(([c, j]) => `  "${c}") echo '${j}' ;;\n`);
   writeFileSync(
     cli,
-    `#!/bin/sh\ncase "$1 $2" in\n  "app list") cat '${list}' ;;\n  "app open") echo "$*" >> '${calls}'; echo '{"url": "${page()}"}' ;;\n${answers.join('')}  *) echo '{}' ;;\nesac\n`,
+    `#!/bin/sh\ncase "$1 $2" in\n  "app list") cat '${list}' ;;\n  "app open") echo "$*" >> '${calls}'; echo '{"url": "${page()}"}' ;;\n${answers.join('')}` +
+      `  "about "*) echo '{"paperboat": "0.0.0", "channel": "stable", "home": "${home}", "daemon": null, "apps": [], "toolkits": []}' ;;\n` +
+      `  *) echo '{}' ;;\nesac\n`,
   );
   chmodSync(cli, 0o755);
   const dir = join(home, 'page');
